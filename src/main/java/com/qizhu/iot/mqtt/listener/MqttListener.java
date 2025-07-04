@@ -20,11 +20,13 @@ public class MqttListener {
     @PostConstruct
     public void init() throws MqttException {
         String clientId = System.currentTimeMillis() + "";
-        client = new MqttClient("tcp://192.168.2.201:1883", clientId, new MemoryPersistence());
+        client = new MqttClient("tcp://110.42.205.221:1883", clientId, new MemoryPersistence());
         MqttConnectOptions options = getMqttConnectOptions();
         client.setCallback(new MqttCallbackHandler(client));
         client.connect(options);
-        client.subscribe("/test/+");
+        client.subscribe("/gw/#");
+        client.subscribe("/down/gw/#");
+        client.subscribe("/test/#");
     }
 
     private MqttConnectOptions getMqttConnectOptions() {
@@ -42,7 +44,7 @@ public class MqttListener {
     }
 
 
-    public void send(String topic, String type, String message) {
+    public void send(String topic, String message) {
         try {
             if (!client.isConnected()) {
                 client.connect(); // 重新连接
@@ -51,8 +53,7 @@ public class MqttListener {
             object.put("success", "true");
             MqttMessage newMessage = new MqttMessage(object.toString().getBytes());
             newMessage.setQos(1);
-            String newTopic = "/iot/1";
-            client.publish(newTopic, newMessage);
+            client.publish(topic, newMessage);
         } catch (MqttException e) {
 
         }

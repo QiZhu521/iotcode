@@ -16,7 +16,7 @@ public class MqttController {
 
     @GetMapping("/send")
     public void send() {
-        listener.send("null", "11", "测试");
+        listener.send("/test/223", "测试");
     }
 
 }
