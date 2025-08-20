@@ -17,7 +17,7 @@ public class MqttController {
 
     @GetMapping("/send/{open}")
     public void send(@PathVariable String open) {
-        listener.send("mid", "/gw/ctr/gw000100101085", open);
+        listener.send("iot", "/37/B84D43EA6F99/property/post", open);
     }
 
 }

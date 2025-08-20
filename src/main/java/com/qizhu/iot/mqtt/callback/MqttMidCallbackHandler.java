@@ -37,14 +37,23 @@ public class MqttMidCallbackHandler implements org.eclipse.paho.client.mqttv3.Mq
      */
     @Override
     public void messageArrived(String topic, MqttMessage message) throws Exception {
+        String[] split = Arrays.stream(topic.split("/")).filter(s -> !s.isEmpty()).toArray(String[]::new);
+        if (split[0].equals("v5")) {// 网关状态上报
+            weiziranPLC(topic, message);
+        } else if (split[0].equals("gw")) {
+            huapuzhiyun(topic, message);
+        }
+    }
+
+    public void huapuzhiyun(String topic, MqttMessage message) throws Exception {
         System.out.println("topic = " + topic);
         System.out.println("message = " + message);
+        String[] split = Arrays.stream(topic.split("/")).filter(s -> !s.isEmpty()).toArray(String[]::new);
         try {
             if (!midClient.isConnected()) {
                 midClient.connect(); // 重新连接
                 midClient.subscribe("/gw/#");
             }
-            String[] split = Arrays.stream(topic.split("/")).filter(s -> !s.isEmpty()).toArray(String[]::new);
             // 上报的数据消息
             if (true) {
                 // 上报的消息
@@ -61,16 +70,21 @@ public class MqttMidCallbackHandler implements org.eclipse.paho.client.mqttv3.Mq
                             String addr = jsonObject.getString("addr");
                             String sw = jsonObject.getString("sw");
                             String ld = jsonObject.getString("ld");
+                            Integer onlineState = jsonObject.getInteger("onlineState");
                             String replyTopic = String.format("/37/%s/property/post", addr);
                             JSONArray objects = new JSONArray();
                             JSONObject ldMessage = new JSONObject();
                             JSONObject swMessage = new JSONObject();
+                            JSONObject onlineStateMessage = new JSONObject();
                             ldMessage.put("id", "ld");
                             ldMessage.put("value", ld);
                             swMessage.put("id", "sw");
                             swMessage.put("value", sw);
+                            onlineStateMessage.put("id", "onlineState");
+                            onlineStateMessage.put("value", onlineState);
                             objects.add(ldMessage);
                             objects.add(swMessage);
+                            objects.add(onlineStateMessage);
                             MqttClient iot = MqttListener.clientMap.get("iot");
                             if (!iot.isConnected()) {
                                 iot.connect();
@@ -85,15 +99,20 @@ public class MqttMidCallbackHandler implements org.eclipse.paho.client.mqttv3.Mq
                                 String addr = dev.getString("addr");
                                 String sw = dev.getString("sw");
                                 String ld = dev.getString("ld");
+                                Integer onlineState = dev.getInteger("onlineState");
                                 String replyTopic = String.format("/37/%s/property/post", addr);
                                 JSONArray objects = new JSONArray();
                                 JSONObject ldMessage = new JSONObject();
                                 JSONObject swMessage = new JSONObject();
+                                JSONObject onlineStateMessage = new JSONObject();
                                 ldMessage.put("id", "ld");
                                 ldMessage.put("value", ld);
                                 swMessage.put("id", "sw");
                                 swMessage.put("value", sw);
+                                onlineStateMessage.put("id", "onlineState");
+                                onlineStateMessage.put("value", onlineState);
                                 objects.add(ldMessage);
+                                objects.add(onlineStateMessage);
                                 objects.add(swMessage);
                                 MqttClient iot = MqttListener.clientMap.get("iot");
                                 if (!iot.isConnected()) {
@@ -119,9 +138,92 @@ public class MqttMidCallbackHandler implements org.eclipse.paho.client.mqttv3.Mq
                 midClient.connect(); // 重新连接
                 midClient.subscribe("/gw/#");
             }
-            log.info("e.getMessage() = {} ", e.getMessage());
+            log.info("华普智云 数据上报e.getMessage() = {} ", e.getMessage());
         }
     }
+
+    public void weiziranPLC(String topic, MqttMessage message) throws Exception {
+        boolean result = topic.contains("telemetry");
+        if (result) {
+            System.out.println("topic = " + topic);
+            System.out.println("message = " + message);
+//        String[] split = Arrays.stream(topic.split("/")).filter(s -> !s.isEmpty()).toArray(String[]::new);
+            try {
+                if (!midClient.isConnected()) {
+                    midClient.connect(); // 重新连接
+                    midClient.subscribe("v5/#");
+                }
+                // 上报的数据消息
+                JSONObject payload = JSONObject.parseObject(new String(message.getPayload()));
+                // 获取动态键名（设备MAC地址）
+                String deviceKey = payload.keySet().iterator().next();
+
+                // 获取dp对象
+                JSONArray deviceArray = payload.getJSONArray(deviceKey);
+                JSONObject dpObject = deviceArray.getJSONObject(0).getJSONObject("dp");
+                if (dpObject != null) {
+
+                    // 提取目标值
+                    Object pa0 = dpObject.get("pa0");
+                    Object duty0 = dpObject.get("duty0");
+                    Object voltage = dpObject.get("inV");
+                    Object electricCurrent = dpObject.get("inI1");
+                    int sw=0;
+                    int ld=0;
+                    int inV=0;
+                    int inI1=0;
+
+                    JSONArray objects = new JSONArray();
+                    if (pa0 != null){
+                        JSONObject swMessage = new JSONObject();
+                         sw = Integer.parseInt(pa0.toString());
+                        swMessage.put("id", "sw");
+                        swMessage.put("value", sw);
+                        objects.add(swMessage);
+                    }
+                    if (duty0 != null){
+                        JSONObject ldMessage = new JSONObject();
+                        ld = Integer.parseInt(duty0.toString());
+                        ldMessage.put("id", "ld");
+                        ldMessage.put("value", ld);
+                        objects.add(ldMessage);
+                    }
+                    if (voltage != null){
+                        JSONObject inVMessage = new JSONObject();
+                        inV = Integer.parseInt(voltage.toString());
+                        inVMessage.put("id", "voltage");
+                        inVMessage.put("value", inV);
+                        objects.add(inVMessage);
+                    }
+                    if (electricCurrent != null){
+                        inI1 = Integer.parseInt(electricCurrent.toString());
+                        JSONObject iniMessage = new JSONObject();
+                        iniMessage.put("id", "electricCurrent");
+                        iniMessage.put("value", inI1);
+                        objects.add(iniMessage);
+                    }
+                    MqttClient iot = MqttListener.clientMap.get("iot");
+                    if (!iot.isConnected()) {
+                        iot.connect();
+                        iot.subscribe("/38/#");
+                    }
+                    MqttMessage replyMessage = new MqttMessage(objects.toJSONString().getBytes());
+                    replyMessage.setQos(1);
+                    String replyTopic = String.format("/38/%s/property/post", deviceKey);
+                    iot.publish(replyTopic, replyMessage);
+                }
+
+            } catch (Exception e) {
+                if (!midClient.isConnected()) {
+                    midClient.connect(); // 重新连接
+                    midClient.subscribe("/v5/#");
+                }
+                log.info("微自然数据上报e.getMessage() = {} ", e.getMessage());
+            }
+
+        }
+    }
+
 
     @Override
     public void deliveryComplete(org.eclipse.paho.client.mqttv3.IMqttDeliveryToken token) {
