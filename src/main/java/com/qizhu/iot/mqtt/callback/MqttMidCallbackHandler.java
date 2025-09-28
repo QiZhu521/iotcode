@@ -168,34 +168,34 @@ public class MqttMidCallbackHandler implements org.eclipse.paho.client.mqttv3.Mq
                     Object duty0 = dpObject.get("duty0");
                     Object voltage = dpObject.get("inV");
                     Object electricCurrent = dpObject.get("inI1");
-                    int sw=0;
-                    int ld=0;
-                    int inV=0;
-                    int inI1=0;
+                    int sw = 0;
+                    int ld = 0;
+                    int inV = 0;
+                    int inI1 = 0;
 
                     JSONArray objects = new JSONArray();
-                    if (pa0 != null){
+                    if (pa0 != null) {
                         JSONObject swMessage = new JSONObject();
-                         sw = Integer.parseInt(pa0.toString());
+                        sw = Integer.parseInt(pa0.toString());
                         swMessage.put("id", "sw");
                         swMessage.put("value", sw);
                         objects.add(swMessage);
                     }
-                    if (duty0 != null){
+                    if (duty0 != null) {
                         JSONObject ldMessage = new JSONObject();
                         ld = Integer.parseInt(duty0.toString());
                         ldMessage.put("id", "ld");
                         ldMessage.put("value", ld);
                         objects.add(ldMessage);
                     }
-                    if (voltage != null){
+                    if (voltage != null) {
                         JSONObject inVMessage = new JSONObject();
                         inV = Integer.parseInt(voltage.toString());
                         inVMessage.put("id", "voltage");
                         inVMessage.put("value", inV);
                         objects.add(inVMessage);
                     }
-                    if (electricCurrent != null){
+                    if (electricCurrent != null) {
                         inI1 = Integer.parseInt(electricCurrent.toString());
                         JSONObject iniMessage = new JSONObject();
                         iniMessage.put("id", "electricCurrent");

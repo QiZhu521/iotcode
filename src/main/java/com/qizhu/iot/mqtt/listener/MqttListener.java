@@ -3,6 +3,7 @@ package com.qizhu.iot.mqtt.listener;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.qizhu.iot.mqtt.callback.MqttIotCallBackHandler;
+import com.qizhu.iot.mqtt.callback.MqttLXCallBackHandler;
 import com.qizhu.iot.mqtt.callback.MqttMidCallbackHandler;
 import org.eclipse.paho.client.mqttv3.MqttClient;
 import org.eclipse.paho.client.mqttv3.MqttConnectOptions;
@@ -25,39 +26,53 @@ public class MqttListener {
     private static final Logger log = LoggerFactory.getLogger(MqttListener.class);
     public static HashMap<String, MqttClient> clientMap = new HashMap<>();
     private static LocalDateTime target = LocalDateTime.of(2025, 8, 7, 0, 0, 0);
-//    private MqttClient client;
 
 
     // 从emqx接受
     @PostConstruct
     public void initMid() throws MqttException {
 
-//        if (LocalDateTime.now().isBefore(target)) {
         String clientId = System.currentTimeMillis() + "qz";
         MqttClient client = new MqttClient("tcp://192.168.1.24:2088", clientId, new MemoryPersistence());
         MqttConnectOptions options = getMqttConnectOptions();
         client.setCallback(new MqttMidCallbackHandler(client));
         client.connect(options);
-        String[] topics = {"/gw/#", "v5/#"};
+        String[] topics = {"/gw/#", "v5/#", "LN/DZCloud/NDB5E/DataChange/#"};
         client.subscribe(topics);
         clientMap.put("mid", client);
         log.info("上报监听成功");
-//        }
-
     }
+
+    @PostConstruct
+    public void initLX() throws MqttException {
+
+        String clientId = System.currentTimeMillis() + "qz";
+        MqttClient client = new MqttClient("tcp://ln-dz-mqtt.sh-liangxin.com:1883", clientId, new MemoryPersistence());
+        MqttConnectOptions options = getMqttConnectOptions();
+        client.setCallback(new MqttLXCallBackHandler(client));
+        options.setUserName("Nader");
+        options.setPassword("Nader@123".toCharArray());
+        client.connect(options);
+        String[] topics = {"LN/DZCloud/NDB5E/DataChange/861397079529507000"};
+        client.subscribe(topics);
+        clientMap.put("lx", client);
+        log.info("良信上报监听成功");
+    }
+
+
 
     // 从iot接收
     @PostConstruct
     public void initIot() throws MqttException {
 //        if (LocalDateTime.now().isBefore(target)) {
-        String clientId = "S&50000752&37&1";
+        String clientId = "S&64&31&1";
         MqttClient client = new MqttClient("tcp://61.171.101.117:1883", clientId, new MemoryPersistence());
         MqttConnectOptions options = getMqttConnectOptions();
         options.setUserName("yanfan");
-        options.setPassword("P0E5VWZ353L9607R".toCharArray());
+        options.setPassword("P09L077573X04094".toCharArray());
         client.setCallback(new MqttIotCallBackHandler(client));
         client.connect(options);
-        String[] topics = {"/37/#", "/38/#"};
+        String[] topics = {"/37/#", "/38/#" ,"/31/#"};
         client.subscribe(topics);
         clientMap.put("iot", client);
         log.info("下发监听成功");
