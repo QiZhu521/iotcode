@@ -46,6 +46,8 @@ public class MqttMidCallbackHandler implements org.eclipse.paho.client.mqttv3.Mq
     }
 
     public void huapuzhiyun(String topic, MqttMessage message) throws Exception {
+        System.out.println("huapuzhiyun  topic = " + topic);
+        System.out.println("huapuzhiyun  message = " + message);
         String[] split = Arrays.stream(topic.split("/")).filter(s -> !s.isEmpty()).toArray(String[]::new);
         try {
             if (!midClient.isConnected()) {
@@ -129,6 +131,57 @@ public class MqttMidCallbackHandler implements org.eclipse.paho.client.mqttv3.Mq
                         System.out.println(message);
                         break;
                     }
+                    case "report": { // 网关状态上报
+                        System.out.println(message);
+                        String payload = new String(message.getPayload());
+                        JSONObject object = JSONObject.parse(payload);
+                        JSONArray devs = object.getJSONArray("reportDataList");
+
+                        for (int i = 0; i < devs.size(); i++) {
+                            JSONObject dev = devs.getJSONObject(i);
+                            String addr = dev.getString("addr");
+                            String jsonStr = dev.getString("jsonData");
+                            JSONObject jsonData = JSONObject.parse(jsonStr);
+                            String sw = jsonData.getString("sw");
+                            String ld = jsonData.getString("ld");
+                            String sp1 = jsonData.getString("sp1");
+                            String sp2 = jsonData.getString("sp2");
+                            String sp3 = jsonData.getString("sp3");
+
+
+                            String replyTopic = String.format("/37/%s/property/post", addr);
+                            JSONArray objects = new JSONArray();
+                            JSONObject ldMessage = new JSONObject();
+                            JSONObject swMessage = new JSONObject();
+                            JSONObject voltageMessage = new JSONObject();
+                            JSONObject electricCurrentMessage = new JSONObject();
+                            JSONObject powerLevelMessage = new JSONObject();
+                            ldMessage.put("id", "ld");
+                            ldMessage.put("value", ld);
+                            swMessage.put("id", "sw");
+                            swMessage.put("value", sw);
+                            voltageMessage.put("id", "voltage");
+                            voltageMessage.put("value", sp1);
+                            electricCurrentMessage.put("id", "electricCurrent");
+                            electricCurrentMessage.put("value", sp2);
+                            powerLevelMessage.put("id", "powerLevel");
+                            powerLevelMessage.put("value", sp3);
+                            objects.add(ldMessage);
+                            objects.add(swMessage);
+                            objects.add(voltageMessage);
+                            objects.add(electricCurrentMessage);
+                            objects.add(powerLevelMessage);
+                            MqttClient iot = MqttListener.clientMap.get("iot");
+                            if (!iot.isConnected()) {
+                                iot.connect();
+                                iot.subscribe("/37/#");
+                            }
+                            MqttMessage replyMessage = new MqttMessage(objects.toJSONString().getBytes());
+                            replyMessage.setQos(1);
+                            iot.publish(replyTopic, replyMessage);
+                        }
+                        break;
+                    }
                 }
             }
         } catch (Exception e) {
@@ -166,10 +219,12 @@ public class MqttMidCallbackHandler implements org.eclipse.paho.client.mqttv3.Mq
                     Object duty0 = dpObject.get("duty0");
                     Object voltage = dpObject.get("inV");
                     Object electricCurrent = dpObject.get("inI1");
+                    Object powerLevel = dpObject.get("inE1");
                     int sw = 0;
                     int ld = 0;
                     int inV = 0;
                     int inI1 = 0;
+                    int inE1 = 0;
 
                     JSONArray objects = new JSONArray();
                     if (pa0 != null) {
@@ -197,13 +252,20 @@ public class MqttMidCallbackHandler implements org.eclipse.paho.client.mqttv3.Mq
                         inI1 = Integer.parseInt(electricCurrent.toString());
                         JSONObject iniMessage = new JSONObject();
                         iniMessage.put("id", "electricCurrent");
-                        iniMessage.put("value", inI1);
+                        iniMessage.put("value", (double)inI1 / 1000);
                         objects.add(iniMessage);
                     }
                     MqttClient iot = MqttListener.clientMap.get("iot");
                     if (!iot.isConnected()) {
                         iot.connect();
                         iot.subscribe("/13/#");
+                    }
+                    if (powerLevel != null) {
+                        inE1 = Integer.parseInt(powerLevel.toString());
+                        JSONObject ineMessage = new JSONObject();
+                        ineMessage.put("id", "powerLevel");
+                        ineMessage.put("value",  (double)inE1 / 100);
+                        objects.add(ineMessage);
                     }
                     MqttMessage replyMessage = new MqttMessage(objects.toJSONString().getBytes());
                     replyMessage.setQos(1);

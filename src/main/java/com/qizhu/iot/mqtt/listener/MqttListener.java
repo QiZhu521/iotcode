@@ -72,7 +72,7 @@ public class MqttListener {
         options.setPassword("P4083364AC993253".toCharArray());
         client.setCallback(new MqttIotCallBackHandler(client));
         client.connect(options);
-        String[] topics = {"/4/#","/13/#"};
+        String[] topics = {"/12/#","/13/#"};
         client.subscribe(topics);
         clientMap.put("iot", client);
         log.info("下发监听成功");
