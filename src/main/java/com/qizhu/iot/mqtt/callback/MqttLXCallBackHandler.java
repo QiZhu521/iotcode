@@ -81,7 +81,7 @@ public class MqttLXCallBackHandler implements MqttCallback {
                     MqttClient iot = MqttListener.clientMap.get("iot");
                     MqttMessage replyMessage = new MqttMessage(array.toJSONString().getBytes());
                     replyMessage.setQos(1);
-                    String replyTopic = String.format("/31/%s/property/post", "64");
+                    String replyTopic = String.format("/12/%s/property/post", "64");
                     iot.publish(replyTopic, replyMessage);
 //                    System.out.println("replyTopic = " + replyTopic);
 //                    System.out.println("replyMessage = " + array);
@@ -101,7 +101,7 @@ public class MqttLXCallBackHandler implements MqttCallback {
                     MqttClient iot = MqttListener.clientMap.get("iot");
                     MqttMessage replyMessage = new MqttMessage(array.toJSONString().getBytes());
                     replyMessage.setQos(1);
-                    String replyTopic = String.format("/31/%s/property/post", addr);
+                    String replyTopic = String.format("/12/%s/property/post", addr);
                     iot.publish(replyTopic, replyMessage);
                 }
             }

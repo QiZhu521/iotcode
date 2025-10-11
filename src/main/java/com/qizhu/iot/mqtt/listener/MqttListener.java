@@ -65,14 +65,14 @@ public class MqttListener {
     @PostConstruct
     public void initIot() throws MqttException {
 //        if (LocalDateTime.now().isBefore(target)) {
-        String clientId = "S&64&31&1";
+        String clientId = "S&64&12&1";
         MqttClient client = new MqttClient("tcp://61.171.101.117:1883", clientId, new MemoryPersistence());
         MqttConnectOptions options = getMqttConnectOptions();
         options.setUserName("yanfan");
-        options.setPassword("P09L077573X04094".toCharArray());
+        options.setPassword("P4083364AC993253".toCharArray());
         client.setCallback(new MqttIotCallBackHandler(client));
         client.connect(options);
-        String[] topics = {"/37/#", "/38/#" ,"/31/#"};
+        String[] topics = {"/4/#","/13/#"};
         client.subscribe(topics);
         clientMap.put("iot", client);
         log.info("下发监听成功");

@@ -46,8 +46,6 @@ public class MqttMidCallbackHandler implements org.eclipse.paho.client.mqttv3.Mq
     }
 
     public void huapuzhiyun(String topic, MqttMessage message) throws Exception {
-        System.out.println("topic = " + topic);
-        System.out.println("message = " + message);
         String[] split = Arrays.stream(topic.split("/")).filter(s -> !s.isEmpty()).toArray(String[]::new);
         try {
             if (!midClient.isConnected()) {
@@ -71,7 +69,7 @@ public class MqttMidCallbackHandler implements org.eclipse.paho.client.mqttv3.Mq
                             String sw = jsonObject.getString("sw");
                             String ld = jsonObject.getString("ld");
                             Integer onlineState = jsonObject.getInteger("onlineState");
-                            String replyTopic = String.format("/37/%s/property/post", addr);
+                            String replyTopic = String.format("/13/%s/property/post", addr);
                             JSONArray objects = new JSONArray();
                             JSONObject ldMessage = new JSONObject();
                             JSONObject swMessage = new JSONObject();
@@ -88,7 +86,7 @@ public class MqttMidCallbackHandler implements org.eclipse.paho.client.mqttv3.Mq
                             MqttClient iot = MqttListener.clientMap.get("iot");
                             if (!iot.isConnected()) {
                                 iot.connect();
-                                iot.subscribe("/37/#");
+                                iot.subscribe("/13/#");
                             }
                             MqttMessage replyMessage = new MqttMessage(objects.toJSONString().getBytes());
                             replyMessage.setQos(1);
@@ -100,7 +98,7 @@ public class MqttMidCallbackHandler implements org.eclipse.paho.client.mqttv3.Mq
                                 String sw = dev.getString("sw");
                                 String ld = dev.getString("ld");
                                 Integer onlineState = dev.getInteger("onlineState");
-                                String replyTopic = String.format("/37/%s/property/post", addr);
+                                String replyTopic = String.format("/13/%s/property/post", addr);
                                 JSONArray objects = new JSONArray();
                                 JSONObject ldMessage = new JSONObject();
                                 JSONObject swMessage = new JSONObject();
@@ -117,7 +115,7 @@ public class MqttMidCallbackHandler implements org.eclipse.paho.client.mqttv3.Mq
                                 MqttClient iot = MqttListener.clientMap.get("iot");
                                 if (!iot.isConnected()) {
                                     iot.connect();
-                                    iot.subscribe("/37/#");
+                                    iot.subscribe("/13/#");
                                 }
                                 MqttMessage replyMessage = new MqttMessage(objects.toJSONString().getBytes());
                                 replyMessage.setQos(1);
@@ -205,11 +203,11 @@ public class MqttMidCallbackHandler implements org.eclipse.paho.client.mqttv3.Mq
                     MqttClient iot = MqttListener.clientMap.get("iot");
                     if (!iot.isConnected()) {
                         iot.connect();
-                        iot.subscribe("/38/#");
+                        iot.subscribe("/13/#");
                     }
                     MqttMessage replyMessage = new MqttMessage(objects.toJSONString().getBytes());
                     replyMessage.setQos(1);
-                    String replyTopic = String.format("/38/%s/property/post", deviceKey);
+                    String replyTopic = String.format("/13/%s/property/post", deviceKey);
                     iot.publish(replyTopic, replyMessage);
                 }
 
