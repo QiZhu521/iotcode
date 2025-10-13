@@ -149,7 +149,7 @@ public class MqttMidCallbackHandler implements org.eclipse.paho.client.mqttv3.Mq
                             String sp3 = jsonData.getString("sp3");
 
 
-                            String replyTopic = String.format("/37/%s/property/post", addr);
+                            String replyTopic = String.format("/13/%s/property/post", addr);
                             JSONArray objects = new JSONArray();
                             JSONObject ldMessage = new JSONObject();
                             JSONObject swMessage = new JSONObject();
@@ -174,7 +174,7 @@ public class MqttMidCallbackHandler implements org.eclipse.paho.client.mqttv3.Mq
                             MqttClient iot = MqttListener.clientMap.get("iot");
                             if (!iot.isConnected()) {
                                 iot.connect();
-                                iot.subscribe("/37/#");
+                                iot.subscribe("/13/#");
                             }
                             MqttMessage replyMessage = new MqttMessage(objects.toJSONString().getBytes());
                             replyMessage.setQos(1);

@@ -40,7 +40,7 @@ public class MqttListener {
         String[] topics = {"/gw/#", "v5/#", "LN/DZCloud/NDB5E/DataChange/#"};
         client.subscribe(topics);
         clientMap.put("mid", client);
-        log.info("上报监听成功");
+        log.info("灯具上报监听成功");
     }
 
     @PostConstruct
@@ -64,19 +64,17 @@ public class MqttListener {
     // 从iot接收
     @PostConstruct
     public void initIot() throws MqttException {
-//        if (LocalDateTime.now().isBefore(target)) {
-        String clientId = "S&64&12&1";
+        String clientId = "S&000014B9&13&1";
         MqttClient client = new MqttClient("tcp://61.171.101.117:1883", clientId, new MemoryPersistence());
         MqttConnectOptions options = getMqttConnectOptions();
         options.setUserName("yanfan");
-        options.setPassword("P4083364AC993253".toCharArray());
+        options.setPassword("PSW79OQ426P6J31R".toCharArray());
         client.setCallback(new MqttIotCallBackHandler(client));
         client.connect(options);
         String[] topics = {"/12/#","/13/#"};
         client.subscribe(topics);
         clientMap.put("iot", client);
         log.info("下发监听成功");
-//        }
     }
 
     private MqttConnectOptions getMqttConnectOptions() {
@@ -99,12 +97,6 @@ public class MqttListener {
         if ("mid".equals(type)) {
             MqttClient client = clientMap.get("mid");
             try {
-//                if (!client.isConnected()) {
-//                    client.connect(); // 重新连接
-//                    client.subscribe("/gw/#");
-//                }
-//                JSONObject object = JSONObject.parse("{\"sw\":1,\"ctrlType\":1,\"commander\":1,\"ld\":1,\"addr\":\"5000074B\"}");
-//                object.put("sw", Integer.valueOf(message));
                 if (!client.isConnected()) {
                     client.connect(); // 重新连接
                     client.subscribe("v5/#");
