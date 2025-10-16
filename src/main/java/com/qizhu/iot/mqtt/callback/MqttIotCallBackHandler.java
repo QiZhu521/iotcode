@@ -72,6 +72,8 @@ public class MqttIotCallBackHandler implements org.eclipse.paho.client.mqttv3.Mq
 
     private void liangxin(String topic, MqttMessage mqttMessage) {
         try {
+            String[] split = topic.split("/");
+            String addr = split[2];
             String s = new String(mqttMessage.getPayload());
             JSONArray array = JSONArray.parseArray(s);
             JSONObject jsonObject = array.getJSONObject(0);
@@ -86,7 +88,7 @@ public class MqttIotCallBackHandler implements org.eclipse.paho.client.mqttv3.Mq
             if ("0".equals(value)) {
                 // 00077886:fd07001a0165040001FF00F627,2024-11-19 20:36:31
                 // 处理命令
-                String param = "fd07001a0164040001FF00";
+                String param = "fd07001a01" + addr + "040001FF00";
                 String crc = CRCUtil.getCRC(param);
                 param = param + crc;
                 LocalDateTime now = LocalDateTime.now();
@@ -101,14 +103,13 @@ public class MqttIotCallBackHandler implements org.eclipse.paho.client.mqttv3.Mq
                 lxClient.publish(replyTopic, replyMessage);
             } else if ("1".equals(value)) {
                 // 00077884:fd07001a016504000100FFF797,2024-11-19 20:36:15
-                String param = "fd07001a016404000100FF";
+                String param = "fd07001a01" + addr + "04000100FF";
                 String crc = CRCUtil.getCRC(param);
                 param = param + crc;
                 LocalDateTime now = LocalDateTime.now();
                 String format = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").format(now);
                 // 组装命令
                 numStr = numStr + ":" + param + "," + format;
-                System.out.println("numStr = " + numStr);
                 MqttClient lxClient = MqttListener.clientMap.get("lx");
                 MqttMessage replyMessage = new MqttMessage(numStr.getBytes());
                 replyMessage.setQos(1);

@@ -11,6 +11,8 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 /**
@@ -45,7 +47,9 @@ public class MqttLXCallBackHandler implements MqttCallback {
         if (dataHead.equals("fd")) {
             if ("01".equals(dataTag)) {
                 if ("04".equals(megTag)) {
+                    // 基础数据上报
                     String dataValue = params.getString("DataValue");
+                    String addr = dataValue.substring(0, 2);
 //                    String voltageA = dataValue.substring(47, 56);
                     String currentA = dataValue.substring(48, 56);
                     String currentB = dataValue.substring(56, 64);
@@ -81,33 +85,47 @@ public class MqttLXCallBackHandler implements MqttCallback {
                     MqttClient iot = MqttListener.clientMap.get("iot");
                     MqttMessage replyMessage = new MqttMessage(array.toJSONString().getBytes());
                     replyMessage.setQos(1);
-                    String replyTopic = String.format("/12/%s/property/post", "64");
+                    String replyTopic = String.format("/12/%s/property/post", addr);
                     iot.publish(replyTopic, replyMessage);
 //                    System.out.println("replyTopic = " + replyTopic);
 //                    System.out.println("replyMessage = " + array);
                 } else if ("03".equals(megTag)) {
+                    // 变位数据上报
                     String dataValue = params.getString("DataValue");
                     log.info(dataValue);
-                    String state = dataValue.substring(64, 68);
-                    String addr = dataValue.substring(0, 2);
-                    int i = Integer.parseInt(state, 16);
-                    int j = Integer.parseInt("0060", 16);
-                    String result = Integer.toHexString(i & j);
-                    JSONObject jsonObject = new JSONObject();
-                    jsonObject.put("id", "state");
-                    jsonObject.put("value", "20".equals(result) ? "1" : "0");
-                    JSONArray array = new JSONArray();
-                    array.add(jsonObject);
-                    MqttClient iot = MqttListener.clientMap.get("iot");
-                    MqttMessage replyMessage = new MqttMessage(array.toJSONString().getBytes());
-                    replyMessage.setQos(1);
-                    String replyTopic = String.format("/12/%s/property/post", addr);
-                    iot.publish(replyTopic, replyMessage);
+                    List<String> dataValues = splitByLength(dataValue, 104);
+                    for (String value : dataValues) {
+                        String state = value.substring(64, 68);
+                        String addr = value.substring(0, 2);
+                        int i = Integer.parseInt(state, 16);
+                        int j = Integer.parseInt("0060", 16);
+                        String result = Integer.toHexString(i & j);
+                        JSONObject jsonObject = new JSONObject();
+                        jsonObject.put("id", "state");
+                        jsonObject.put("value", "20".equals(result) ? "1" : "0");
+                        JSONArray array = new JSONArray();
+                        array.add(jsonObject);
+                        MqttClient iot = MqttListener.clientMap.get("iot");
+                        MqttMessage replyMessage = new MqttMessage(array.toJSONString().getBytes());
+                        replyMessage.setQos(1);
+                        String replyTopic = String.format("/12/%s/property/post", addr);
+                        iot.publish(replyTopic, replyMessage);
+                    }
+
                 }
             }
         }
 
     }
+
+    public static List<String> splitByLength(String input, int chunkSize) {
+        List<String> chunks = new ArrayList<>();
+        for (int i = 0; i < input.length(); i += chunkSize) {
+            chunks.add(input.substring(i, Math.min(input.length(), i + chunkSize)));
+        }
+        return chunks;
+    }
+
 
     @Override
     public void deliveryComplete(IMqttDeliveryToken iMqttDeliveryToken) {
