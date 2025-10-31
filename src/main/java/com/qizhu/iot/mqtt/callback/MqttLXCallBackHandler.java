@@ -50,7 +50,6 @@ public class MqttLXCallBackHandler implements MqttCallback {
                     // 基础数据上报
                     String dataValue = params.getString("DataValue");
                     String addr = dataValue.substring(0, 2);
-//                    String voltageA = dataValue.substring(47, 56);
                     String currentA = dataValue.substring(48, 56);
                     String currentB = dataValue.substring(56, 64);
                     String currentC = dataValue.substring(64, 72);
@@ -87,8 +86,6 @@ public class MqttLXCallBackHandler implements MqttCallback {
                     replyMessage.setQos(1);
                     String replyTopic = String.format("/12/%s/property/post", addr);
                     iot.publish(replyTopic, replyMessage);
-//                    System.out.println("replyTopic = " + replyTopic);
-//                    System.out.println("replyMessage = " + array);
                 } else if ("03".equals(megTag)) {
                     // 变位数据上报
                     String dataValue = params.getString("DataValue");
