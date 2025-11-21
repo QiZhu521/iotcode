@@ -261,7 +261,9 @@ public class MqttMidCallbackHandler implements org.eclipse.paho.client.mqttv3.Mq
                         iot.subscribe("/13/#");
                     }
                     if (powerLevel != null) {
-                        inE1 = Integer.parseInt(powerLevel.toString());
+                        if (inI1 != 0){
+                            inE1 = Integer.parseInt(powerLevel.toString());
+                        }
                         JSONObject ineMessage = new JSONObject();
                         ineMessage.put("id", "powerLevel");
                         ineMessage.put("value",  (double)inE1 / 100);

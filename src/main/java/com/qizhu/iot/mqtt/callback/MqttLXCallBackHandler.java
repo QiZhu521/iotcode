@@ -11,6 +11,7 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -59,28 +60,59 @@ public class MqttLXCallBackHandler implements MqttCallback {
                     JSONArray array = new JSONArray();
                     JSONObject currentAObject = new JSONObject();
                     currentAObject.put("id", "currentA");
-                    currentAObject.put("value", Integer.parseInt(currentA, 16) /10);
+                    int intCurrentA = Integer.parseInt(currentA, 16) / 10;
+                    currentAObject.put("value", intCurrentA);
                     JSONObject currentBObject = new JSONObject();
                     currentBObject.put("id", "currentB");
-                    currentBObject.put("value", Integer.parseInt(currentB, 16) /10);
+                    int intCurrentB = Integer.parseInt(currentB, 16) / 10;
+                    currentBObject.put("value", intCurrentB);
                     JSONObject currentCObject = new JSONObject();
                     currentCObject.put("id", "currentC");
-                    currentCObject.put("value", Integer.parseInt(currentC, 16) /10);
+                    int intCurrentC = Integer.parseInt(currentC, 16) / 10;
+                    currentCObject.put("value", intCurrentC);
                     JSONObject voltageAObject = new JSONObject();
                     voltageAObject.put("id", "voltageA");
-                    voltageAObject.put("value", Integer.parseInt(voltageA, 16) /10);
+                    int intVoltageA = Integer.parseInt(voltageA, 16) / 10;
+                    voltageAObject.put("value", intVoltageA);
                     JSONObject voltageBObject = new JSONObject();
                     voltageBObject.put("id", "voltageB");
-                    voltageBObject.put("value", Integer.parseInt(voltageB, 16) /10);
+                    int intVoltageB = Integer.parseInt(voltageB, 16) / 10;
+                    voltageBObject.put("value",intVoltageB);
                     JSONObject voltageCObject = new JSONObject();
                     voltageCObject.put("id", "voltageC");
-                    voltageCObject.put("value", Integer.parseInt(voltageC, 16) /10);
+                    int intVoltageC = Integer.parseInt(voltageC, 16) / 10;
+                    voltageCObject.put("value", intVoltageC);
+
+                    //能耗计算  电流*电压*时间(目前是30S)/3600000(因为是秒级上报)
+                    DecimalFormat df = new DecimalFormat("#.#####");
+                    JSONObject powerLevelAObject = new JSONObject();
+                    powerLevelAObject.put("id", "powerLevelA");
+                    double doublePowerLevelAObject = (intCurrentA * intVoltageA * 30) / 3600000.0;
+                    powerLevelAObject.put("value",Double.parseDouble(df.format(doublePowerLevelAObject)) );
+
+                    JSONObject powerLevelBObject = new JSONObject();
+                    powerLevelBObject.put("id", "powerLevelB");
+                    double doublePowerLevelBObject = (intCurrentB * intVoltageB * 30) / 3600000.0;
+                    powerLevelBObject.put("value",Double.parseDouble(df.format(doublePowerLevelBObject)) );
+
+                    JSONObject powerLevelCObject = new JSONObject();
+                    powerLevelCObject.put("id", "voltageC");
+                    double doublePowerLevelCObject = (intCurrentC * intVoltageC * 30) / 3600000.0;
+                    powerLevelCObject.put("value",Double.parseDouble(df.format(doublePowerLevelCObject)) );
+
+                    JSONObject powerLevelAllObject = new JSONObject();
+                    powerLevelAllObject.put("id", "powerLevelAll");
+                    powerLevelAllObject.put("value", Double.parseDouble(df.format(doublePowerLevelAObject))+Double.parseDouble(df.format(doublePowerLevelBObject))+Double.parseDouble(df.format(doublePowerLevelCObject)));
                     array.add(currentAObject);
                     array.add(currentBObject);
                     array.add(currentCObject);
                     array.add(voltageAObject);
                     array.add(voltageBObject);
                     array.add(voltageCObject);
+                    array.add(powerLevelAObject);
+                    array.add(powerLevelBObject);
+                    array.add(powerLevelCObject);
+                    array.add(powerLevelAllObject);
                     MqttClient iot = MqttListener.clientMap.get("iot");
                     MqttMessage replyMessage = new MqttMessage(array.toJSONString().getBytes());
                     replyMessage.setQos(1);
