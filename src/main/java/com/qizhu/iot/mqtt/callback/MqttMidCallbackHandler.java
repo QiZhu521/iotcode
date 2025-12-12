@@ -182,6 +182,36 @@ public class MqttMidCallbackHandler implements org.eclipse.paho.client.mqttv3.Mq
                         }
                         break;
                     }
+                    case "sensor": { // 网关状态上报
+                        System.out.println(message);
+                        String payload = new String(message.getPayload());
+                        JSONObject object = JSONObject.parse(payload);
+
+                            String addr = object.getString("addr");
+                            String sw = object.getString("sw");
+                            String peopleCome = object.getString("peopleCome");
+                            String replyTopic = String.format("/34/%s/property/post", addr);
+                            JSONArray objects = new JSONArray();
+                            JSONObject peopleMessage = new JSONObject();
+                            JSONObject swMessage = new JSONObject();
+                            peopleMessage.put("id", "peopleCome");
+                            peopleMessage.put("value", peopleCome);
+                            swMessage.put("id", "sw");
+                            swMessage.put("value", sw);
+                            objects.add(peopleMessage);
+                            objects.add(swMessage);
+
+                            MqttClient iot = MqttListener.clientMap.get("iot");
+                            if (!iot.isConnected()) {
+                                iot.connect();
+                                iot.subscribe("/34/#");
+                            }
+                            MqttMessage replyMessage = new MqttMessage(objects.toJSONString().getBytes());
+                            replyMessage.setQos(1);
+                            iot.publish(replyTopic, replyMessage);
+
+                        break;
+                    }
                 }
             }
         } catch (Exception e) {
