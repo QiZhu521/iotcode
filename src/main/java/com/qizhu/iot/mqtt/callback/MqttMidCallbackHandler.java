@@ -190,21 +190,34 @@ public class MqttMidCallbackHandler implements org.eclipse.paho.client.mqttv3.Mq
                             String addr = object.getString("addr");
                             String sw = object.getString("sw");
                             String peopleCome = object.getString("peopleCome");
-                            String replyTopic = String.format("/34/%s/property/post", addr);
+                            String lux = object.getString("lux");
+                            String replyTopic="";
                             JSONArray objects = new JSONArray();
-                            JSONObject peopleMessage = new JSONObject();
+                            if (peopleCome != null){
+                                 replyTopic = String.format("/34/%s/property/post", addr);
+                                JSONObject peopleMessage = new JSONObject();
+                                peopleMessage.put("id", "peopleCome");
+                                peopleMessage.put("value", peopleCome);
+                                objects.add(peopleMessage);
+                            }else if (lux != null){
+                                 replyTopic = String.format("/35/%s/property/post", addr);
+                                JSONObject luxMessage = new JSONObject();
+                                luxMessage.put("id", "lux");
+                                luxMessage.put("value", lux);
+                                objects.add(luxMessage);
+                            }
                             JSONObject swMessage = new JSONObject();
-                            peopleMessage.put("id", "peopleCome");
-                            peopleMessage.put("value", peopleCome);
                             swMessage.put("id", "sw");
                             swMessage.put("value", sw);
-                            objects.add(peopleMessage);
                             objects.add(swMessage);
 
                             MqttClient iot = MqttListener.clientMap.get("iot");
-                            if (!iot.isConnected()) {
+                            if (!iot.isConnected() && peopleCome != null) {
                                 iot.connect();
                                 iot.subscribe("/34/#");
+                            }else if (!iot.isConnected() && lux != null){
+                                iot.connect();
+                                iot.subscribe("/35/#");
                             }
                             MqttMessage replyMessage = new MqttMessage(objects.toJSONString().getBytes());
                             replyMessage.setQos(1);
