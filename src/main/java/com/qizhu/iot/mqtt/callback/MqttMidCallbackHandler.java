@@ -46,8 +46,8 @@ public class MqttMidCallbackHandler implements org.eclipse.paho.client.mqttv3.Mq
     }
 
     public void huapuzhiyun(String topic, MqttMessage message) throws Exception {
-        System.out.println("huapuzhiyun  topic = " + topic);
-        System.out.println("huapuzhiyun  message = " + message);
+        System.out.println("设备上报huapuzhiyun  topic = " + topic);
+        System.out.println("设备上报huapuzhiyun  message = " + message);
         String[] split = Arrays.stream(topic.split("/")).filter(s -> !s.isEmpty()).toArray(String[]::new);
         try {
             if (!midClient.isConnected()) {
@@ -182,7 +182,7 @@ public class MqttMidCallbackHandler implements org.eclipse.paho.client.mqttv3.Mq
                         }
                         break;
                     }
-                    case "sensor": { // 网关状态上报
+                    case "sensor": {
                         System.out.println(message);
                         String payload = new String(message.getPayload());
                         JSONObject object = JSONObject.parse(payload);
@@ -230,7 +230,11 @@ public class MqttMidCallbackHandler implements org.eclipse.paho.client.mqttv3.Mq
         } catch (Exception e) {
             if (!midClient.isConnected()) {
                 midClient.connect(); // 重新连接
-                midClient.subscribe("/gw/#");
+                String[] array = new String[3];
+                array[0] = "/13/#";
+                array[1] = "/35/#";
+                array[2] = "/34/#";
+                midClient.subscribe(array);
             }
             log.info("华普智云 数据上报e.getMessage() = {} ", e.getMessage());
         }
@@ -239,8 +243,8 @@ public class MqttMidCallbackHandler implements org.eclipse.paho.client.mqttv3.Mq
     public void weiziranPLC(String topic, MqttMessage message) throws Exception {
         boolean result = topic.contains("telemetry");
         if (result) {
-            System.out.println("topic = " + topic);
-            System.out.println("message = " + message);
+            System.out.println("设备上报微自然topic = " + topic);
+            System.out.println("设备上报微自然message = " + message);
 //        String[] split = Arrays.stream(topic.split("/")).filter(s -> !s.isEmpty()).toArray(String[]::new);
             try {
                 if (!midClient.isConnected()) {
