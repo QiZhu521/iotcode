@@ -8,6 +8,7 @@ public class IotApplication {
 
     public static void main(String[] args) {
         SpringApplication.run(IotApplication.class, args);
+        System.out.println("中转站启动成功");
     }
 
 }

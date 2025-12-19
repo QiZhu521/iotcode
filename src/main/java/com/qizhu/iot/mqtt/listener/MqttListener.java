@@ -57,6 +57,7 @@ public class MqttListener {
         client.subscribe(topics);
         clientMap.put("lx", client);
         log.info("良信上报监听成功");
+
     }
 
 
@@ -71,7 +72,7 @@ public class MqttListener {
         options.setPassword("PSW79OQ426P6J31R".toCharArray());
         client.setCallback(new MqttIotCallBackHandler(client));
         client.connect(options);
-        String[] topics = {"/12/#","/13/#","/35/#","/34/#"};
+        String[] topics = {"/12/+/function/get/lx","/13/+/function/get/wzr","/35/+/function/get","/34/+/function/get"};
         client.subscribe(topics);
         clientMap.put("iot", client);
         log.info("下发监听成功");

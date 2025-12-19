@@ -6,6 +6,7 @@ import com.qizhu.iot.mqtt.listener.MqttListener;
 import com.qizhu.iot.utils.CRCUtil;
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttClient;
+import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -70,8 +71,10 @@ public class MqttIotCallBackHandler implements org.eclipse.paho.client.mqttv3.Mq
 
     private static Integer num = 0;
 
-    private void liangxin(String topic, MqttMessage mqttMessage) {
+    private void liangxin(String topic, MqttMessage mqttMessage) throws MqttException {
+        MqttClient lxClient = MqttListener.clientMap.get("lx");
         try {
+
             String[] split = topic.split("/");
             String addr = split[2];
             String s = new String(mqttMessage.getPayload());
@@ -95,8 +98,6 @@ public class MqttIotCallBackHandler implements org.eclipse.paho.client.mqttv3.Mq
                 String format = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").format(now);
                 // 组装命令
                 numStr = numStr + ":" + param + "," + format;
-                System.out.println("numStr = " + numStr);
-                MqttClient lxClient = MqttListener.clientMap.get("lx");
                 MqttMessage replyMessage = new MqttMessage(numStr.getBytes());
                 replyMessage.setQos(1);
                 String replyTopic = "LN/DZCloud/NDB5E/WriteData/861397079529507000";
@@ -110,18 +111,21 @@ public class MqttIotCallBackHandler implements org.eclipse.paho.client.mqttv3.Mq
                 String format = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").format(now);
                 // 组装命令
                 numStr = numStr + ":" + param + "," + format;
-                MqttClient lxClient = MqttListener.clientMap.get("lx");
                 MqttMessage replyMessage = new MqttMessage(numStr.getBytes());
                 replyMessage.setQos(1);
                 String replyTopic = "LN/DZCloud/NDB5E/WriteData/861397079529507000";
                 lxClient.publish(replyTopic, replyMessage);
             }
         } catch (Exception e) {
-            log.info(
-                    "良信转发异常"
+            if (!client.isConnected()) {
+                client.connect();
+                String[] topics = {"LN/DZCloud/NDB5E/DataChange/861397079529507000"};
+                client.subscribe(topics);
+            }
+            log.error(
+                    "良信转发异常{}",e.getMessage()
             );
         }
-
     }
 
 
@@ -168,7 +172,7 @@ public class MqttIotCallBackHandler implements org.eclipse.paho.client.mqttv3.Mq
                 client.connect(); // 重新连接
                 client.subscribe("/37/#");
             }
-            log.info("平台下发消息出现异常:{}", e.getMessage());
+            log.error("华普智云平台下发消息出现异常:{}", e.getMessage());
         }
     }
 
@@ -248,7 +252,7 @@ public class MqttIotCallBackHandler implements org.eclipse.paho.client.mqttv3.Mq
                 client.connect(); // 重新连接
                 client.subscribe("/38/#");
             }
-            log.info("平台下发消息出现异常:{}", e.getMessage());
+            log.error("微自然平台下发消息出现异常:{}", e.getMessage());
         }
     }
 

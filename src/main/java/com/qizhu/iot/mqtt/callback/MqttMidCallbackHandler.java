@@ -46,8 +46,8 @@ public class MqttMidCallbackHandler implements org.eclipse.paho.client.mqttv3.Mq
     }
 
     public void huapuzhiyun(String topic, MqttMessage message) throws Exception {
-        System.out.println("设备上报huapuzhiyun  topic = " + topic);
-        System.out.println("设备上报huapuzhiyun  message = " + message);
+//        System.out.println("设备上报huapuzhiyun  topic = " + topic);
+//        System.out.println("设备上报huapuzhiyun  message = " + message);
         String[] split = Arrays.stream(topic.split("/")).filter(s -> !s.isEmpty()).toArray(String[]::new);
         try {
             if (!midClient.isConnected()) {
@@ -124,15 +124,15 @@ public class MqttMidCallbackHandler implements org.eclipse.paho.client.mqttv3.Mq
                                 iot.publish(replyTopic, replyMessage);
                             }
                         }
-                        System.out.println(message);
+//                        System.out.println(message);
                         break;
                     }
                     case "state": { // 网关状态上报
-                        System.out.println(message);
+//                        System.out.println(message);
                         break;
                     }
                     case "report": { // 网关状态上报
-                        System.out.println(message);
+//                        System.out.println(message);
                         String payload = new String(message.getPayload());
                         JSONObject object = JSONObject.parse(payload);
                         JSONArray devs = object.getJSONArray("reportDataList");
@@ -183,7 +183,7 @@ public class MqttMidCallbackHandler implements org.eclipse.paho.client.mqttv3.Mq
                         break;
                     }
                     case "sensor": {
-                        System.out.println(message);
+//                        System.out.println(message);
                         String payload = new String(message.getPayload());
                         JSONObject object = JSONObject.parse(payload);
 
@@ -243,8 +243,8 @@ public class MqttMidCallbackHandler implements org.eclipse.paho.client.mqttv3.Mq
     public void weiziranPLC(String topic, MqttMessage message) throws Exception {
         boolean result = topic.contains("telemetry");
         if (result) {
-            System.out.println("设备上报微自然topic = " + topic);
-            System.out.println("设备上报微自然message = " + message);
+//            System.out.println("设备上报微自然topic = " + topic);
+//            System.out.println("设备上报微自然message = " + message);
 //        String[] split = Arrays.stream(topic.split("/")).filter(s -> !s.isEmpty()).toArray(String[]::new);
             try {
                 if (!midClient.isConnected()) {
@@ -352,8 +352,8 @@ public class MqttMidCallbackHandler implements org.eclipse.paho.client.mqttv3.Mq
             object.put("success", "true");
             MqttMessage newMessage = new MqttMessage(message.getBytes());
             newMessage.setQos(0);
-            System.out.println("topic = " + topic);
-            System.out.println("message = " + message);
+//            System.out.println("topic = " + topic);
+//            System.out.println("message = " + message);
             midClient.publish(topic, newMessage);
 
         } catch (MqttException e) {

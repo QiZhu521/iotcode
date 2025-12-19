@@ -21,7 +21,7 @@ import java.util.Random;
  */
 public class MqttLXCallBackHandler implements MqttCallback {
 
-    private static final Logger log = LoggerFactory.getLogger(MqttIotCallBackHandler.class);
+    private static final Logger log = LoggerFactory.getLogger(MqttLXCallBackHandler.class);
 
     private MqttClient client;
 

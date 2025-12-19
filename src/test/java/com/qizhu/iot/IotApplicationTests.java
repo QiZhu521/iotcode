@@ -16,7 +16,6 @@ class IotApplicationTests {
         String topic="/38/C10104073912/function/get/wzr";
         String[] split = topic.split("/");
         String addr = split[2];
-        System.out.println(addr);
     }
 
 }
